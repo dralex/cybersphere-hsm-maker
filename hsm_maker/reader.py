@@ -159,6 +159,9 @@ class _Reader:
             elif kind == CyberiadaML.actionExit:
                 vertex.behaviours.append(Behaviour('exit',
                                                    action.get_behavior(), 0))
+            elif kind != CyberiadaML.actionTransition:
+                raise ReadError('the notation cannot show the do activity of '
+                                'the state {}'.format(vertex.name))
             else:
                 vertex.internals.append(Transition(
                     0, vertex, action.get_trigger(), action.get_guard(),
@@ -191,6 +194,9 @@ class _Reader:
             vertex.unnamed = unnamed
             self.vertices[vertex.element_id] = vertex
             if kind == STATE:
+                if hasattr(element, 'has_regions') and element.has_regions():
+                    raise ReadError('the notation cannot show several regions '
+                                    'of the state {}'.format(name))
                 self.actions(element, vertex)
             if kind == SUBMACHINE:
                 vertex.reference = element.get_submachine_reference()

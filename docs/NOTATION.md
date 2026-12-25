@@ -408,7 +408,7 @@ geometry is added by the layout of the library or left out (see
 
 * One incoming transition per choice - a limit of the library; use one
   choice per source.
-* No `do/` - not supported by the library.
+* No `do/` in the notation: a diagram with it is refused.
 * Several regions in a state are not in the notation; nor are the formal
   comments (shown as notes) and the links to an initial or to its
   transition (kept).

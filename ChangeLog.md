@@ -1,5 +1,11 @@
 # cybersphere-hsm-maker project changelog
 
+## Version 0.2.2
+
+Changed:
+- a diagram with a `do/` activity or with several regions in a state, which
+  libcyberiadamlpp 1.3 reads, is refused with a clear message.
+
 ## Version 0.2.1
 
 Changed:

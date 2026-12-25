@@ -240,9 +240,9 @@ geometry and what the notation does not show: the formal comments
   original text.
 * **Issues.** A semantic issue the original diagram already has (same code
   and fields) is reported as a warning; the model is not asked to fix it.
-* **Refusals.** A diagram the library cannot read (several regions,
-  `do/`), or one the notation cannot show (an internal transition without
-  an event, a name with a quote), is refused before the model is asked.
+* **Refusals.** A diagram the library cannot read, or one the notation
+  cannot show (several regions, `do/`, an internal transition without an
+  event, a name with a quote), is refused before the model is asked.
 * **Rounds.** Every round patches a fresh decode of the original, so a
   rejected answer leaves nothing behind.
 * **Changes.** The patch lists what it did - added, removed, renamed,
@@ -778,7 +778,8 @@ line before the editor's own failure message.
 
 ## Known limits
 
-* One incoming transition per choice, no `do/` - limits of the library.
+* One incoming transition per choice - a limit of the library; no `do/` in
+  the notation.
 * A drawn composite that grows sideways in the update may shift its drawn
   neighbours (`libhtreegeom`).
 * A drawn composite whose own actions grow keeps its size: the editor shows

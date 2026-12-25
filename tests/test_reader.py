@@ -115,6 +115,23 @@ def test_refused():
         R.decode('<graphml>broken')
 
 
+@pytest.mark.skipif(not hasattr(CyberiadaML, 'actionDo'),
+                    reason='libcyberiadamlpp 1.3 is needed')
+def test_refused_do_and_regions():
+    d = CyberiadaML.Document()
+    sm = d.new_state_machine('M')
+    a = d.new_state(sm, 'A', CyberiadaML.Action(CyberiadaML.actionDo, 'x()'))
+    d.new_transition(sm, T, d.new_initial(sm), a, CyberiadaML.Action())
+    with pytest.raises(R.ReadError, match='the do activity of the state A'):
+        R.read(R.decode(d.encode()))
+    a.clear_actions()
+    R.read(R.decode(d.encode()))
+    for name in ('B', 'C'):
+        d.new_state(d.new_region(a), name)
+    with pytest.raises(R.ReadError, match='several regions of the state A'):
+        R.read(R.decode(d.encode()))
+
+
 def test_built_documents_read_back():
     tree = N.parse(diagram('extended.hsm'))
     N.analyze(tree)
