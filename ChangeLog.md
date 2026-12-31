@@ -2,6 +2,10 @@
 
 ## Version 0.2.2
 
+Added:
+- the plugin takes the model, the server, the protocol and the key from a
+  model profile of an editor that has them (`llm` of `plugin.json`).
+
 Changed:
 - a diagram with a `do/` activity or with several regions in a state, which
   libcyberiadamlpp 1.3 reads, is refused with a clear message.

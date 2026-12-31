@@ -92,6 +92,9 @@ def test_descriptor():
             parameters['draw_layout']['default']) == (['picture', 'full'],
                                                       'picture')
     assert parameters['picture_size']['scope'] == 'persistent'
+    # a model profile of the editor fills the server, the model and the key
+    assert plugin['llm'] == {f: f for f in ('url', 'protocol', 'model', 'key')}
+    assert set(plugin['llm'].values()) <= set(parameters)
     draw = [a for a in plugin['actions'] if a['id'] == 'draw'][0]
     assert '--geometry' in draw['argv'] and '--picture-size' in draw['argv']
     for action in plugin['actions']:
@@ -182,6 +185,21 @@ def test_draw_and_change(stub, tmp_path):
     for vertex in old.tree.walk():
         if vertex.kind != 'initial':
             assert after.find_element_by_id(vertex.element_id) is not None
+
+
+def test_a_profile_of_the_editor(stub, tmp_path):
+    """The model profile of the editor in place of the plugin's own values."""
+    if '--llm-profile' not in editor(['--help'], tmp_path).stdout:
+        pytest.skip('the editor has no model profiles')
+    given = [v.split('=', 1) for v in model(stub) if '=' in v]
+    profile = tmp_path / 'profile.json'
+    profile.write_text(json.dumps(dict(given)), encoding='utf-8')
+    stub.answer(chat_answer(fenced(diagram('lift.hsm'))))
+    run = editor(['--run-plugin', 'hsm-maker:draw', '--llm-profile', str(profile),
+                  '--plugin-param', 'prompt=A lift', '--dump-plugin'], tmp_path, 'k')
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert stub.requests[0][1]['authorization'] == 'Bearer k'
+    assert stub.requests[0][2]['model'] == dict(given)['model']
 
 
 def test_draw_by_picture(stub, tmp_path):

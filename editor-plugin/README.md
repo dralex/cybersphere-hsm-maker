@@ -79,6 +79,9 @@ buttons.
   instructions and the rounds of correction. With `auto` the description
   decides the language; one without a majority of letters takes the
   editor's interface language.
+* An editor with the model profiles (Preferences > Models) shows one list of
+  them in place of the model, the server, the protocol and the key. The first
+  profile is made from the values set here.
 * **Code language** - the programming language of the actions, the
   `platformLanguage` of the diagram that the editor highlights. With
   `auto` the model chooses it from the description (none when nothing

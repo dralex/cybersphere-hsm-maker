@@ -181,6 +181,12 @@
       "description": "Show every message to the model and every answer in the output tab; the progress and the hints are shown anyway"
     }
   ],
+  "llm": {
+    "url": "url",
+    "protocol": "protocol",
+    "model": "model",
+    "key": "key"
+  },
   "actions": [
     {
       "id": "draw",
