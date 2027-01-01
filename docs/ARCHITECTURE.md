@@ -636,15 +636,14 @@ must be importable by the interpreter the editor uses for `python3`.
 
 ## Packaging
 
-`editor-plugin/` is the one source of the plugin; both packages bring it
-where the editor looks for plugins.
+`editor-plugin/` is the one source of the plugin. The Debian package leaves it out:
+the assistant of `CyberiadaPro` draws the diagrams; the wheel has it to install on demand.
 
 ```
- editor-plugin/ --+--> cpack -G DEB ---> /usr/share/cyberiada-pro/plugins/hsm-maker/
- hsm_maker/     --+                      /usr/lib/python3/dist-packages/hsm_maker/
+ hsm_maker/     --+--> cpack -G DEB ---> /usr/lib/python3/dist-packages/hsm_maker/
                   |                      /usr/bin/hsm-maker
                   |
-                  +--> pip install ----> <prefix>/share/cyberiada-pro/plugins/hsm-maker/
+ editor-plugin/ --+--> pip install ----> <prefix>/share/cyberiada-pro/plugins/hsm-maker/
                                          <prefix>/.../site-packages/hsm_maker/
                                          <prefix>/bin/hsm-maker
                                                 |
@@ -658,11 +657,9 @@ where the editor looks for plugins.
 
 | Package | Contents | Needs |
 |---|---|---|
-| `python3-cybersphere-hsm-maker` (deb, `all`) | the package in `/usr/lib/python3/dist-packages`, `/usr/bin/hsm-maker`, the plugin in `/usr/share/cyberiada-pro/plugins/hsm-maker/`, the documents | `python3 (>= 3.8)`, `python3-libcyberiadamlpp (>= 1.1.0)` or `python3-cyberiadaml (>= 1.8.0)` (the arrange layout); enhances `cyberiada-pro` |
+| `python3-cybersphere-hsm-maker` (deb, `all`) | the package in `/usr/lib/python3/dist-packages`, `/usr/bin/hsm-maker`, the documents | `python3 (>= 3.8)`, `python3-libcyberiadamlpp (>= 1.1.0)` or `python3-cyberiadaml (>= 1.8.0)` (the arrange layout) |
 | `cybersphere-hsm-maker` (wheel) | the package, `hsm-maker`, the plugin as data files under the install prefix | `cyberiadaml-py` 1.8+ (a dependency on Python 3.8.1+, on Windows from Python 3.10), or the `CyberiadaML` binding installed apart |
 
-* The deb plugin keeps the logical interpreter `python3`: the system Python
-  has the binding and the maker from their packages.
 * `hsm-maker --install-editor-plugin [DIR]` (`plugin.install`) copies the
   plugin of the installed package (the data files of the prefix or the user
   base, or `editor-plugin/` of a source tree) into DIR or the editor's user

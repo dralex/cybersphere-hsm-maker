@@ -36,17 +36,15 @@ The documentation is located in the `docs` directory and contains:
 
 ## Installation
 
-The Debian package installs the maker, the command and the editor plugin:
+The Debian package installs the maker and the command, without the editor
+plugin: the assistant of `CyberiadaPro` draws the diagrams itself.
 
     cmake -B build && cd build && ctest && cpack -G DEB
     sudo apt install ./python3-cybersphere-hsm-maker_0.2.2_all.deb
 
 `ctest` runs the tests with the Python CMake finds; it needs pytest and the
 binding (`-DPython3_EXECUTABLE=...` selects another one). The package
-depends on `python3-libcyberiadamlpp` or `python3-cyberiadaml`; the plugin
-goes to
-`/usr/share/cyberiada-pro/plugins/hsm-maker/`, where `CyberiadaPro`
-finds it.
+depends on `python3-libcyberiadamlpp` or `python3-cyberiadaml`.
 
 With pip (a virtual environment, the user site, Windows, macOS) the maker
 needs no binary build: pip installs cyberiadaml-py with it (on Windows from
@@ -56,7 +54,7 @@ the binding only when it is installed; then
     pip install /path/to/cybersphere-hsm-maker
     hsm-maker --install-editor-plugin
 
-copies the plugin into the editor's user plugin folder (or a given folder),
+copies the plugin, for an editor without the assistant, into its user plugin folder (or a given folder),
 bound to the Python that runs the command.
 
 ## Usage

@@ -7,7 +7,6 @@ project(cybersphere-hsm-maker VERSION 0.2.2 LANGUAGES NONE)
 set(PYTHON_INSTALL_DIR "lib/python3/dist-packages" CACHE STRING
     "the directory of the hsm_maker package under the prefix")
 # the system plugin folder of CyberiadaPro
-set(PLUGIN_INSTALL_DIR "share/cyberiada-pro/plugins/hsm-maker")
 set(DOC_INSTALL_DIR "share/doc/python3-cybersphere-hsm-maker")
 # the package directories do not follow the umask of the build
 set(CMAKE_INSTALL_DEFAULT_DIRECTORY_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
@@ -22,13 +21,6 @@ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/hsm_maker
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/hsm-maker
      "#!/usr/bin/python3\nimport sys\nfrom hsm_maker.cli import main\nsys.exit(main())\n")
 install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/hsm-maker DESTINATION bin)
-
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/editor-plugin/plugin.json
-              ${CMAKE_CURRENT_SOURCE_DIR}/editor-plugin/README.md
-        DESTINATION ${PLUGIN_INSTALL_DIR})
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/editor-plugin/icons
-                  ${CMAKE_CURRENT_SOURCE_DIR}/editor-plugin/i18n
-        DESTINATION ${PLUGIN_INSTALL_DIR})
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/ChangeLog.md
               ${CMAKE_CURRENT_SOURCE_DIR}/README.md

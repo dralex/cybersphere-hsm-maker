@@ -10,7 +10,10 @@ Added:
 
 Changed:
 - a diagram with a `do/` activity or with several regions in a state, which
-  libcyberiadamlpp 1.3 reads, is refused with a clear message.
+  libcyberiadamlpp 1.3 reads, is refused with a clear message;
+- the Debian package has no editor plugin: the assistant of CyberiadaPro draws
+  the diagrams; `hsm-maker --install-editor-plugin` of a pip installation adds
+  the plugin where it is wanted.
 
 ## Version 0.2.1
 
