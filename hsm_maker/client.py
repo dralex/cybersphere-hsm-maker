@@ -101,6 +101,8 @@ ENV_PROTOCOL = 'HSM_MAKER_PROTOCOL'
 ENV_URL = 'HSM_MAKER_URL'
 ENV_MODEL = 'HSM_MAKER_MODEL'
 ENV_KEY_ENV = 'HSM_MAKER_KEY_ENV'
+# the editor names the file the plugin tells its use of the model in
+ENV_USAGE = 'CYBERIADA_PRO_USAGE'
 ENV_KEY = 'HSM_MAKER_API_KEY'
 KEY_SUFFIX = '_API_KEY'
 
@@ -129,17 +131,25 @@ class RequestLimitError(ClientError):
 
 
 class Usage:
-    """The requests and the tokens."""
+    """The requests and the tokens; the cached ones are a part of the input."""
 
-    def __init__(self, requests=0, input_tokens=0, output_tokens=0):
+    def __init__(self, requests=0, input_tokens=0, output_tokens=0,
+                 cached_tokens=0):
         self.requests = requests
         self.input_tokens = input_tokens
         self.output_tokens = output_tokens
+        self.cached_tokens = cached_tokens
 
     def add(self, usage):
         self.requests += usage.requests
         self.input_tokens += usage.input_tokens
         self.output_tokens += usage.output_tokens
+        self.cached_tokens += usage.cached_tokens
+
+    def write(self, path):
+        """The usage file of the plugin interface of the editor."""
+        with open(path, 'w', encoding='utf-8') as file:
+            json.dump(vars(self), file)
 
     def __str__(self):
         return 'requests: {}, input tokens: {}, output tokens: {}'.format(
@@ -325,7 +335,8 @@ class Client:
 
     def __init__(self, protocol, url, model, key=None, timeout=TIMEOUT,
                  retries=RETRIES, max_requests=MAX_REQUESTS,
-                 max_tokens=MAX_TOKENS, sleep=time.sleep):
+                 max_tokens=MAX_TOKENS, sleep=time.sleep,
+                 usage_file=None):
         if protocol not in PROTOCOLS:
             raise ConfigError('unknown protocol {!r}: {}'.format(
                 protocol, ', '.join(PROTOCOLS)))
@@ -343,6 +354,7 @@ class Client:
         self.max_tokens = max_tokens
         self.sleep = sleep
         self.usage = Usage()
+        self.usage_file = usage_file
 
     def complete(self, system, messages):
         """Send the system prompt and the messages; return a Reply."""
@@ -385,7 +397,8 @@ class Client:
             text = choice['message'].get('content') or ''
             usage = answer.get('usage') or {}
             spent = Usage(1, usage.get('prompt_tokens', 0),
-                          usage.get('completion_tokens', 0))
+                          usage.get('completion_tokens', 0),
+                          _cached(usage))
             truncated = choice.get('finish_reason') == 'length'
         except (KeyError, IndexError, TypeError, AttributeError) as error:
             raise ClientError('malformed answer: {!r}'.format(error),
@@ -397,8 +410,11 @@ class Client:
             text = ''.join(block.get('text', '') for block in answer['content']
                            if block.get('type') == 'text')
             usage = answer.get('usage') or {}
-            spent = Usage(1, usage.get('input_tokens', 0),
-                          usage.get('output_tokens', 0))
+            cached = usage.get('cache_read_input_tokens') or 0
+            # the parts of the cache are told apart from the input
+            spent = Usage(1, usage.get('input_tokens', 0) + cached +
+                          (usage.get('cache_creation_input_tokens') or 0),
+                          usage.get('output_tokens', 0), cached)
             truncated = answer.get('stop_reason') == 'max_tokens'
         except (KeyError, TypeError, AttributeError) as error:
             raise ClientError('malformed answer: {!r}'.format(error),
@@ -407,8 +423,18 @@ class Client:
 
     def _reply(self, text, spent, truncated):
         # the requests are counted when sent, the tokens when answered
-        self.usage.add(Usage(0, spent.input_tokens, spent.output_tokens))
+        self.usage.add(Usage(0, spent.input_tokens, spent.output_tokens,
+                             spent.cached_tokens))
+        self._write_usage()
         return Reply(text, spent, truncated)
+
+    def _write_usage(self):
+        # after each request: a cancelled run is counted too
+        if self.usage_file:
+            try:
+                self.usage.write(self.usage_file)
+            except OSError:
+                pass          # the statistics never stop a run
 
     def _pause(self, attempt, error):
         pause = BACKOFF * (2 ** attempt)
@@ -432,6 +458,7 @@ class Client:
                 raise RequestLimitError('the request limit {} is reached'
                                         .format(self.max_requests))
             self.usage.requests += 1
+            self._write_usage()
             request = urllib.request.Request(
                 url, data=data, method='POST',
                 headers=dict(headers, **{'Content-Type': 'application/json'}))
@@ -460,6 +487,14 @@ class Client:
         raise failure
 
 
+def _cached(usage):
+    """The tokens of the input from the cache of a chat-completions server:
+    the two names the servers have for them."""
+    details = usage.get('prompt_tokens_details') or {}
+    return details.get('cached_tokens') or \
+        usage.get('prompt_cache_hit_tokens') or 0
+
+
 def from_environment(protocol=None, url=None, model=None, key=None,
                      key_env=None, environ=None, **options):
     """A Client from the arguments, else from the HSM_MAKER_* variables."""
@@ -475,4 +510,5 @@ def from_environment(protocol=None, url=None, model=None, key=None,
         key = resolve_key(url, key_env or environ.get(ENV_KEY_ENV), environ)
     options = {name: value for name, value in options.items()
                if value is not None}
+    options.setdefault('usage_file', environ.get(ENV_USAGE))
     return Client(protocol, url, model, key, **options)

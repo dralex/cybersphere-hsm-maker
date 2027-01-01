@@ -4,7 +4,9 @@
 
 Added:
 - the plugin takes the model, the server, the protocol and the key from a
-  model profile of an editor that has them (`llm` of `plugin.json`).
+  model profile of an editor that has them (`llm` of `plugin.json`);
+- the requests and the tokens of a run, those from the cache of the server
+  too, are told to the editor for its statistics (`CYBERIADA_PRO_USAGE`).
 
 Changed:
 - a diagram with a `do/` activity or with several regions in a state, which

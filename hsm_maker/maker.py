@@ -199,7 +199,8 @@ def feedback(conversion, texts, truncated=False):
 def _spent(client, before):
     return Usage(client.usage.requests - before.requests,
                  client.usage.input_tokens - before.input_tokens,
-                 client.usage.output_tokens - before.output_tokens)
+                 client.usage.output_tokens - before.output_tokens,
+                 client.usage.cached_tokens - before.cached_tokens)
 
 
 def _asked(question, texts, code_language):
@@ -235,7 +236,7 @@ def run(prompt, client, language=AUTO, geometry=GEOMETRY_FULL,
     placement round."""
     images = _images_of(pictures)
     before = Usage(client.usage.requests, client.usage.input_tokens,
-                   client.usage.output_tokens)
+                   client.usage.output_tokens, client.usage.cached_tokens)
     texts = Texts(choose(language, prompt))
     question = prompt
     if images:
@@ -358,7 +359,7 @@ def _loop(prompt, conversion_of, client, texts, rounds, log, images=(),
           trace=None):
     """The rounds: ask, convert the answer, give the issues back."""
     before = Usage(client.usage.requests, client.usage.input_tokens,
-                   client.usage.output_tokens)
+                   client.usage.output_tokens, client.usage.cached_tokens)
     question = {'role': 'user', 'content': prompt}
     if images:
         # every round shows the picture: the repair checks against it

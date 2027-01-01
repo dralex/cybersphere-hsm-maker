@@ -21,6 +21,7 @@
 #  -----------------------------------------------------------------------------
 
 import base64
+import json
 import socket
 
 import pytest
@@ -73,6 +74,32 @@ def test_messages(stub):
     assert body == {'model': 'model-1', 'max_tokens': 100,
                     'system': 'the system', 'messages': MESSAGES}
     assert (client.usage.input_tokens, client.usage.output_tokens) == (20, 30)
+
+
+def test_the_use_is_told_to_the_editor(stub, tmp_path):
+    usage = {'prompt_tokens': 12, 'completion_tokens': 7,
+             'prompt_cache_hit_tokens': 8}
+    stub.answer(dict(chat_answer('x'), usage=usage))
+    stub.answer({'content': [], 'usage': {
+        'input_tokens': 20, 'cache_read_input_tokens': 100,
+        'output_tokens': 30}})
+    stub.answer({'error': 'bad'}, 400)
+    path = tmp_path / 'usage.json'
+    environ = {C.ENV_USAGE: str(path), C.ENV_KEY: 'secret'}
+    client = C.from_environment(C.CHAT_COMPLETIONS, stub.url, 'm',
+                                environ=environ)
+    client.complete('s', MESSAGES)
+    assert json.loads(path.read_text()) == {
+        'requests': 1, 'input_tokens': 12, 'cached_tokens': 8,
+        'output_tokens': 7}
+    client.protocol = C.MESSAGES
+    client.complete('s', MESSAGES)
+    # a refused request was made too
+    with pytest.raises(C.ClientError):
+        client.complete('s', MESSAGES)
+    assert json.loads(path.read_text()) == {
+        'requests': 3, 'input_tokens': 132, 'cached_tokens': 108,
+        'output_tokens': 37}
 
 
 def test_no_key_no_header(stub):
